@@ -1,5 +1,6 @@
 package com.work1.backend.controller;
 
+import com.work1.backend.common.PageResult;
 import com.work1.backend.common.R;
 import com.work1.backend.service.ClubService;
 import com.work1.backend.vo.ClubVO;
@@ -22,10 +23,12 @@ public class ClubController {
 
     private final ClubService clubService;
 
-    /** 社团广场，keyword 可按名称或分类模糊搜索 */
+    /** 社团广场，keyword 可按名称或分类模糊搜索；page 从 1 开始，size 上限 100 */
     @GetMapping("/clubs")
-    public R<List<ClubVO>> listClubs(@RequestParam(required = false) String keyword) {
-        return R.ok(clubService.listClubs(keyword));
+    public R<PageResult<ClubVO>> listClubs(@RequestParam(required = false) String keyword,
+                                           @RequestParam(required = false) Integer page,
+                                           @RequestParam(required = false) Integer size) {
+        return R.ok(clubService.listClubs(keyword, page, size));
     }
 
     @GetMapping("/clubs/{id}")

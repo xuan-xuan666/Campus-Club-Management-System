@@ -6,13 +6,20 @@ import { formatDateTime } from '../utils/dict'
 const loading = ref(false)
 const club = ref(null)
 const members = ref([])
+const memberPage = ref(1)
+const memberSize = ref(10)
+const memberTotal = ref(0)
 
 async function load() {
   loading.value = true
   try {
-    const [clubData, memberData] = await Promise.all([adminClub(), adminMembers()])
+    const [clubData, memberData] = await Promise.all([
+      adminClub(),
+      adminMembers({ page: memberPage.value, size: memberSize.value })
+    ])
     club.value = clubData
-    members.value = memberData
+    members.value = memberData.list || []
+    memberTotal.value = memberData.total || 0
   } catch {
     // 拦截器已提示
   } finally {
@@ -58,7 +65,7 @@ onMounted(load)
     </el-card>
 
     <div class="panel">
-      <h3 style="margin: 0 0 14px; font-size: 16px">成员名单（{{ members.length }}）</h3>
+      <h3 style="margin: 0 0 14px; font-size: 16px">成员名单（{{ memberTotal }}）</h3>
       <el-table :data="members" stripe style="width: 100%">
         <el-table-column prop="username" label="学号 / 账号" width="160" />
         <el-table-column prop="realName" label="姓名" min-width="120" />
@@ -76,6 +83,17 @@ onMounted(load)
           <el-empty description="还没有成员" />
         </template>
       </el-table>
+
+      <div v-if="memberTotal > memberSize" style="display: flex; justify-content: flex-end; margin-top: 14px">
+        <el-pagination
+          v-model:current-page="memberPage"
+          :page-size="memberSize"
+          :total="memberTotal"
+          layout="total, prev, pager, next"
+          background
+          @current-change="load"
+        />
+      </div>
     </div>
   </div>
 </template>

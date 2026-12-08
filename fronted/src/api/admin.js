@@ -1,8 +1,8 @@
 import request from './request'
 
-/** 我社团的申请列表，status: PENDING / APPROVED / REJECTED / CANCELLED */
-export function adminApplications(status) {
-  return request.get('/admin/applications', { params: { status } })
+/** 我社团的申请列表，params: { status, page, size } */
+export function adminApplications(params) {
+  return request.get('/admin/applications', { params })
 }
 
 /** 同意申请 */
@@ -20,7 +20,7 @@ export function adminClub() {
   return request.get('/admin/myclub')
 }
 
-/** 成员列表 */
-export function adminMembers() {
-  return request.get('/admin/members')
+/** 成员列表（分页） */
+export function adminMembers(params) {
+  return request.get('/admin/members', { params })
 }

@@ -63,4 +63,18 @@ public abstract class ApiTestSupport {
     private String perform(MockHttpServletRequestBuilder req) throws Exception {
         return mockMvc.perform(req).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
+
+    /**
+     * 从响应里取出列表数据。
+     * 分页接口返回 {list,total,page,size,pages}，非分页接口直接是数组，这里统一处理。
+     */
+    protected JsonNode listOf(JsonNode response) {
+        JsonNode data = response.path("data");
+        return data.has("list") ? data.path("list") : data;
+    }
+
+    /** 分页接口的总条数 */
+    protected long totalOf(JsonNode response) {
+        return response.path("data").path("total").asLong();
+    }
 }

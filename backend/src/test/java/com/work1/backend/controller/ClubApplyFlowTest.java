@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ClubApplyFlowTest extends ApiTestSupport {
 
     private long pendingApplyId(String token, long clubId) throws Exception {
-        for (JsonNode node : getJson("/api/my/applications", token).path("data")) {
+        for (JsonNode node : listOf(getJson("/api/my/applications", token))) {
             if (node.path("clubId").asLong() == clubId && "PENDING".equals(node.path("status").asText())) {
                 return node.path("id").asLong();
             }
@@ -27,9 +27,10 @@ class ClubApplyFlowTest extends ApiTestSupport {
 
     @Test
     void listClubsShowsMyStatus() throws Exception {
-        JsonNode data = getJson("/api/clubs", login("stu001")).path("data");
-        assertEquals(7, data.size(), "广场里共有 7 个社团");
+        JsonNode response = getJson("/api/clubs", login("stu001"));
+        assertEquals(7, totalOf(response), "广场里共有 7 个社团");
 
+        JsonNode data = listOf(response);
         Map<String, JsonNode> byName = new HashMap<>();
         data.forEach(node -> byName.put(node.path("name").asText(), node));
 
@@ -46,13 +47,13 @@ class ClubApplyFlowTest extends ApiTestSupport {
 
     @Test
     void searchClubsByKeyword() throws Exception {
-        JsonNode data = getJson("/api/clubs?keyword=摄影", login("stu001")).path("data");
+        JsonNode data = listOf(getJson("/api/clubs?keyword=摄影", login("stu001")));
         assertEquals(1, data.size());
         assertEquals("摄影社", data.get(0).path("name").asText());
 
         // 文艺类有三个（摄影社、话剧社、吉他社），按分类也能搜到
-        assertEquals(3, getJson("/api/clubs?keyword=文艺", login("stu001")).path("data").size());
-        assertEquals(7, getJson("/api/clubs?keyword=", login("stu001")).path("data").size());
+        assertEquals(3, listOf(getJson("/api/clubs?keyword=文艺", login("stu001"))).size());
+        assertEquals(7, listOf(getJson("/api/clubs?keyword=", login("stu001"))).size());
     }
 
     @Test
@@ -127,7 +128,7 @@ class ClubApplyFlowTest extends ApiTestSupport {
     @Test
     void myApplicationsAndMyClubs() throws Exception {
         String stu001 = login("stu001");
-        JsonNode apps = getJson("/api/my/applications", stu001).path("data");
+        JsonNode apps = listOf(getJson("/api/my/applications", stu001));
         assertEquals(3, apps.size());
         // 按申请时间倒序：摄影社(11-29) → 篮球社(11-28) → 话剧社(11-20)
         assertEquals("摄影社", apps.get(0).path("clubName").asText());

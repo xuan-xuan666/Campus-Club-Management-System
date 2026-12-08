@@ -1,5 +1,6 @@
 package com.work1.backend.controller;
 
+import com.work1.backend.common.PageResult;
 import com.work1.backend.common.R;
 import com.work1.backend.dto.HandleDTO;
 import com.work1.backend.service.AdminService;
@@ -34,8 +35,10 @@ public class AdminController {
 
     /** 待审批列表，status 默认 PENDING，也可传 APPROVED / REJECTED / CANCELLED */
     @GetMapping("/applications")
-    public R<List<AdminApplyVO>> applications(@RequestParam(required = false) String status) {
-        return R.ok(adminService.listApplications(status));
+    public R<PageResult<AdminApplyVO>> applications(@RequestParam(required = false) String status,
+                                                    @RequestParam(required = false) Integer page,
+                                                    @RequestParam(required = false) Integer size) {
+        return R.ok(adminService.listApplications(status, page, size));
     }
 
     /** 同意：申请状态改为 APPROVED，同时写入成员表 */
@@ -60,9 +63,10 @@ public class AdminController {
         return R.ok(adminService.myClub());
     }
 
-    /** 成员列表 */
+    /** 成员列表，分页 */
     @GetMapping("/members")
-    public R<List<MemberVO>> members() {
-        return R.ok(adminService.members());
+    public R<PageResult<MemberVO>> members(@RequestParam(required = false) Integer page,
+                                           @RequestParam(required = false) Integer size) {
+        return R.ok(adminService.members(page, size));
     }
 }

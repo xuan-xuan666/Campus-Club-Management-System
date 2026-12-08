@@ -7,13 +7,19 @@ import { APPLY_STATUS, formatDateTime, statusOf } from '../utils/dict'
 const loading = ref(false)
 const rows = ref([])
 const cancellingId = ref(null)
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
 
 async function load() {
   loading.value = true
   try {
-    rows.value = await myApplications()
+    const data = await myApplications({ page: page.value, size: size.value })
+    rows.value = data.list || []
+    total.value = data.total || 0
   } catch {
     rows.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
@@ -34,6 +40,10 @@ async function handleCancel(row) {
   try {
     await cancelApplication(row.id)
     ElMessage.success('已撤回申请')
+    // 撤回后如果当前页空了，回退一页再刷新
+    if (rows.value.length === 1 && page.value > 1) {
+      page.value -= 1
+    }
     await load()
   } catch {
     // 拦截器已提示
@@ -106,5 +116,16 @@ onMounted(load)
         <el-empty description="还没有提交过申请" />
       </template>
     </el-table>
+
+    <div v-if="total > size" style="display: flex; justify-content: flex-end; margin-top: 14px">
+      <el-pagination
+        v-model:current-page="page"
+        :page-size="size"
+        :total="total"
+        layout="total, prev, pager, next"
+        background
+        @current-change="load"
+      />
+    </div>
   </div>
 </template>

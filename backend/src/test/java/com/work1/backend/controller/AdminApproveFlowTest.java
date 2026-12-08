@@ -22,9 +22,9 @@ class AdminApproveFlowTest extends ApiTestSupport {
 
     @Test
     void pendingListOnlyShowsMyClub() throws Exception {
-        JsonNode data = getJson("/api/admin/applications", login("admin01")).path("data");
-        assertEquals(1, data.size(), "admin01 只应看到篮球社的待审批申请");
-        JsonNode item = data.get(0);
+        JsonNode response = getJson("/api/admin/applications", login("admin01"));
+        assertEquals(1, totalOf(response), "admin01 只应看到篮球社的待审批申请");
+        JsonNode item = listOf(response).get(0);
         assertEquals(2, item.path("id").asLong());
         assertEquals("张三", item.path("studentName").asText());
         assertEquals("篮球社", item.path("clubName").asText());
@@ -49,9 +49,9 @@ class AdminApproveFlowTest extends ApiTestSupport {
         assertEquals(4, myClub.path("memberCount").asInt());
 
         // 3. 成员表里真的多了张三
-        JsonNode members = getJson("/api/admin/members", admin).path("data");
-        assertEquals(4, members.size());
-        assertTrue(members.toString().contains("张三"));
+        JsonNode members = getJson("/api/admin/members", admin);
+        assertEquals(4, totalOf(members));
+        assertTrue(listOf(members).toString().contains("张三"));
     }
 
     @Test
@@ -65,7 +65,7 @@ class AdminApproveFlowTest extends ApiTestSupport {
         assertEquals("该申请已被处理，请刷新列表", second.path("message").asText());
 
         // 成员只有一条，不会因为重复点击插出两条
-        JsonNode members = getJson("/api/admin/members", admin).path("data");
+        JsonNode members = listOf(getJson("/api/admin/members", admin));
         long zhangSanCount = 0;
         for (JsonNode m : members) {
             if ("张三".equals(m.path("realName").asText())) {
@@ -90,7 +90,7 @@ class AdminApproveFlowTest extends ApiTestSupport {
         assertEquals(200, resp.path("code").asInt());
 
         // 申请变 REJECTED，学生看到状态和审批意见
-        JsonNode apps = getJson("/api/my/applications", login("stu001")).path("data");
+        JsonNode apps = listOf(getJson("/api/my/applications", login("stu001")));
         JsonNode rejected = null;
         for (JsonNode a : apps) {
             if (a.path("id").asLong() == 3) {
@@ -118,8 +118,9 @@ class AdminApproveFlowTest extends ApiTestSupport {
         assertEquals(3, club.path("memberCount").asInt());
         assertEquals(1, club.path("pendingCount").asInt());
 
-        JsonNode members = getJson("/api/admin/members", login("admin01")).path("data");
-        assertEquals(3, members.size());
+        JsonNode membersResp = getJson("/api/admin/members", login("admin01"));
+        assertEquals(3, totalOf(membersResp));
+        JsonNode members = listOf(membersResp);
         assertEquals("ADMIN", members.get(0).path("role").asText(), "管理员排在第一位");
         assertEquals("赵敏", members.get(0).path("realName").asText());
     }

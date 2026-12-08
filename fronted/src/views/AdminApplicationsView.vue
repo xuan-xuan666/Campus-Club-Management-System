@@ -15,6 +15,9 @@ const activeStatus = ref('PENDING')
 const loading = ref(false)
 const rows = ref([])
 const club = ref(null)
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
 
 const handleState = reactive({
   visible: false,
@@ -30,12 +33,25 @@ const isApprove = computed(() => handleState.action === 'approve')
 async function loadList() {
   loading.value = true
   try {
-    rows.value = await adminApplications(activeStatus.value)
+    const data = await adminApplications({
+      status: activeStatus.value,
+      page: page.value,
+      size: size.value
+    })
+    rows.value = data.list || []
+    total.value = data.total || 0
   } catch {
     rows.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
+}
+
+/** 切换 Tab 时回到第一页 */
+function handleTabChange() {
+  page.value = 1
+  loadList()
 }
 
 async function loadClub() {
@@ -69,6 +85,10 @@ async function submitHandle() {
       ElMessage.success(`已拒绝「${row.studentName}」的申请`)
     }
     handleState.visible = false
+    // 处理掉最后一条时回退一页，避免停在空页
+    if (rows.value.length === 1 && page.value > 1) {
+      page.value -= 1
+    }
     await refreshAll()
   } catch {
     // 拦截器已提示（如"该申请已被处理，请刷新列表"）
@@ -95,7 +115,7 @@ onMounted(refreshAll)
   </div>
 
   <div class="panel">
-    <el-tabs v-model="activeStatus" @tab-change="loadList">
+    <el-tabs v-model="activeStatus" @tab-change="handleTabChange">
       <el-tab-pane v-for="tab in TABS" :key="tab.name" :name="tab.name" :label="tab.label" />
     </el-tabs>
 
@@ -143,6 +163,17 @@ onMounted(refreshAll)
         <el-empty :description="activeStatus === 'PENDING' ? '没有待审批的申请' : '暂无记录'" />
       </template>
     </el-table>
+
+    <div v-if="total > size" style="display: flex; justify-content: flex-end; margin-top: 14px">
+      <el-pagination
+        v-model:current-page="page"
+        :page-size="size"
+        :total="total"
+        layout="total, prev, pager, next"
+        background
+        @current-change="loadList"
+      />
+    </div>
   </div>
 
   <el-dialog

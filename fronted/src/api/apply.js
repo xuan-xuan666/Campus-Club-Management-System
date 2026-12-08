@@ -5,9 +5,9 @@ export function applyClub(clubId, reason) {
   return request.post(`/clubs/${clubId}/apply`, { reason })
 }
 
-/** 我的申请记录 */
-export function myApplications() {
-  return request.get('/my/applications')
+/** 我的申请记录（分页） */
+export function myApplications(params) {
+  return request.get('/my/applications', { params })
 }
 
 /** 撤回申请 */

@@ -1,5 +1,6 @@
 package com.work1.backend.controller;
 
+import com.work1.backend.common.PageResult;
 import com.work1.backend.common.R;
 import com.work1.backend.dto.ApplyDTO;
 import com.work1.backend.service.ApplyService;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -31,10 +33,11 @@ public class ApplyController {
         return R.ok("申请已提交，等待管理员审核", applyService.apply(clubId, dto));
     }
 
-    /** 我的申请记录 */
+    /** 我的申请记录，分页 */
     @GetMapping("/my/applications")
-    public R<List<ApplyVO>> myApplications() {
-        return R.ok(applyService.listMyApplications());
+    public R<PageResult<ApplyVO>> myApplications(@RequestParam(required = false) Integer page,
+                                                 @RequestParam(required = false) Integer size) {
+        return R.ok(applyService.listMyApplications(page, size));
     }
 
     /** 撤回申请 */

@@ -1,6 +1,10 @@
 package com.work1.backend.service.impl;
 
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import com.work1.backend.common.BizException;
+import com.work1.backend.common.PageParams;
+import com.work1.backend.common.PageResult;
 import com.work1.backend.common.ResultCode;
 import com.work1.backend.entity.Club;
 import com.work1.backend.entity.ClubApply;
@@ -36,14 +40,19 @@ public class AdminServiceImpl implements AdminService {
     private final ClubMemberMapper memberMapper;
 
     @Override
-    public List<AdminApplyVO> listApplications(String status) {
+    public PageResult<AdminApplyVO> listApplications(String status, Integer page, Integer size) {
         String queryStatus = StringUtils.hasText(status) ? status.trim().toUpperCase() : "PENDING";
         if (!ALLOWED_STATUS.contains(queryStatus)) {
             throw new BizException(ResultCode.BAD_REQUEST.getCode(), "不支持的申请状态：" + status);
         }
+        int pageNum = PageParams.page(page);
+        int pageSize = PageParams.size(size);
+
+        PageHelper.startPage(pageNum, pageSize);
         List<AdminApplyVO> list = applyMapper.selectByAdmin(requireAdminId(), queryStatus);
-        list.forEach(AdminApplyVO::fillDisplayFields);
-        return list;
+        PageInfo<AdminApplyVO> info = new PageInfo<>(list);
+        info.getList().forEach(AdminApplyVO::fillDisplayFields);
+        return PageResult.of(info.getList(), info.getTotal(), pageNum, pageSize);
     }
 
     @Override
@@ -90,9 +99,17 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public List<MemberVO> members() {
+    public PageResult<MemberVO> members(Integer page, Integer size) {
+        // 注意：currentClub() 会查一次数据库，必须在 startPage 之前调用，
+        // 否则 PageHelper 的 ThreadLocal 会被这次查询消费掉，分页失效
         Club club = currentClub();
-        return memberMapper.selectByClubId(club.getId());
+        int pageNum = PageParams.page(page);
+        int pageSize = PageParams.size(size);
+
+        PageHelper.startPage(pageNum, pageSize);
+        List<MemberVO> list = memberMapper.selectByClubId(club.getId());
+        PageInfo<MemberVO> info = new PageInfo<>(list);
+        return PageResult.of(info.getList(), info.getTotal(), pageNum, pageSize);
     }
 
     /**

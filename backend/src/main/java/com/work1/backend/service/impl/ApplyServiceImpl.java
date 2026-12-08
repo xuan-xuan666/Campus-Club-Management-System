@@ -1,6 +1,10 @@
 package com.work1.backend.service.impl;
 
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import com.work1.backend.common.BizException;
+import com.work1.backend.common.PageParams;
+import com.work1.backend.common.PageResult;
 import com.work1.backend.common.ResultCode;
 import com.work1.backend.dto.ApplyDTO;
 import com.work1.backend.entity.Club;
@@ -82,10 +86,15 @@ public class ApplyServiceImpl implements ApplyService {
     }
 
     @Override
-    public List<ApplyVO> listMyApplications() {
+    public PageResult<ApplyVO> listMyApplications(Integer page, Integer size) {
+        int pageNum = PageParams.page(page);
+        int pageSize = PageParams.size(size);
+
+        PageHelper.startPage(pageNum, pageSize);
         List<ApplyVO> list = applyMapper.selectMyApplications(UserContext.getUserId());
-        list.forEach(ApplyVO::fillDisplayFields);
-        return list;
+        PageInfo<ApplyVO> info = new PageInfo<>(list);
+        info.getList().forEach(ApplyVO::fillDisplayFields);
+        return PageResult.of(info.getList(), info.getTotal(), pageNum, pageSize);
     }
 
     @Override

@@ -12,6 +12,9 @@ const isStudent = computed(() => !store.isAdmin)
 const keyword = ref('')
 const loading = ref(false)
 const clubs = ref([])
+const page = ref(1)
+const size = ref(6)
+const total = ref(0)
 
 const detailVisible = ref(false)
 const detailLoading = ref(false)
@@ -33,12 +36,25 @@ const applyRules = {
 async function loadClubs() {
   loading.value = true
   try {
-    clubs.value = await listClubs({ keyword: keyword.value.trim() || undefined })
+    const data = await listClubs({
+      keyword: keyword.value.trim() || undefined,
+      page: page.value,
+      size: size.value
+    })
+    clubs.value = data.list || []
+    total.value = data.total || 0
   } catch {
     clubs.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
+}
+
+/** 搜索时回到第一页，否则可能停在一个空页上 */
+function handleSearch() {
+  page.value = 1
+  loadClubs()
 }
 
 async function openDetail(club) {
@@ -115,11 +131,11 @@ onMounted(loadClubs)
       placeholder="搜索社团名称或分类"
       clearable
       style="width: 260px"
-      @keyup.enter="loadClubs"
-      @clear="loadClubs"
+      @keyup.enter="handleSearch"
+      @clear="handleSearch"
     >
       <template #append>
-        <el-button @click="loadClubs">搜索</el-button>
+        <el-button @click="handleSearch">搜索</el-button>
       </template>
     </el-input>
   </div>
@@ -158,6 +174,17 @@ onMounted(loadClubs)
       </el-col>
     </el-row>
     <el-empty v-else-if="!loading" description="没有找到匹配的社团" />
+
+    <div v-if="total > 0" style="display: flex; justify-content: center; margin-top: 8px">
+      <el-pagination
+        v-model:current-page="page"
+        :page-size="size"
+        :total="total"
+        layout="total, prev, pager, next"
+        background
+        @current-change="loadClubs"
+      />
+    </div>
   </div>
 
   <!-- 申请对话框 -->
