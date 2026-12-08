@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.work1.backend.mapper.ClubApplyMapper">
+
+    <sql id="Apply_Columns">
+        id, club_id, user_id, reason, status, apply_time, handle_time, handler_id, handle_remark
+    </sql>
+
+    <select id="selectByClubAndUser" resultType="com.work1.backend.entity.ClubApply">
+        SELECT
+        <include refid="Apply_Columns"/>
+        FROM club_apply
+        WHERE club_id = #{clubId}
+          AND user_id = #{userId}
+    </select>
+
+    <select id="selectById" resultType="com.work1.backend.entity.ClubApply">
+        SELECT
+        <include refid="Apply_Columns"/>
+        FROM club_apply
+        WHERE id = #{id}
+    </select>
+
+    <!-- FOR UPDATE：锁住这一行，直到事务结束，防止两个管理员同时审批同一申请 -->
+    <select id="selectByIdForUpdate" resultType="com.work1.backend.entity.ClubApply">
+        SELECT
+        <include refid="Apply_Columns"/>
+        FROM club_apply
+        WHERE id = #{id}
+        FOR UPDATE
+    </select>
+
+    <select id="selectMyApplications" resultType="com.work1.backend.vo.ApplyVO">
+        SELECT a.id,
+               a.club_id         AS clubId,
+               c.name            AS clubName,
+               c.category        AS clubCategory,
+               a.reason,
+               a.status,
+               a.apply_time      AS applyTime,
+               a.handle_time     AS handleTime,
+               a.handle_remark   AS handleRemark
+        FROM club_apply a
+                 JOIN club c ON c.id = a.club_id
+        WHERE a.user_id = #{userId}
+        ORDER BY a.apply_time DESC
+    </select>
+
+    <select id="selectByAdmin" resultType="com.work1.backend.vo.AdminApplyVO">
+        SELECT a.id,
+               a.club_id       AS clubId,
+               c.name          AS clubName,
+               a.user_id       AS studentId,
+               u.real_name     AS studentName,
+               u.username      AS studentUsername,
+               a.reason,
+               a.status,
+               a.apply_time    AS applyTime,
+               a.handle_time   AS handleTime,
+               a.handle_remark AS handleRemark
+        FROM club_apply a
+                 JOIN club c ON c.id = a.club_id
+                 JOIN sys_user u ON u.id = a.user_id
+        WHERE c.admin_id = #{adminId}
+        <if test="status != null and status != ''">
+            AND a.status = #{status}
+        </if>
+        ORDER BY a.apply_time ASC
+    </select>
+
+    <insert id="insert" parameterType="com.work1.backend.entity.ClubApply"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO club_apply (club_id, user_id, reason, status, apply_time)
+        VALUES (#{clubId}, #{userId}, #{reason}, #{status}, NOW())
+    </insert>
+
+    <update id="resubmit">
+        UPDATE club_apply
+        SET reason        = #{reason},
+            status        = 'PENDING',
+            apply_time    = NOW(),
+            handle_time   = NULL,
+            handler_id    = NULL,
+            handle_remark = NULL
+        WHERE id = #{id}
+          AND status IN ('REJECTED', 'CANCELLED')
+    </update>
+
+    <update id="cancel">
+        UPDATE club_apply
+        SET status = 'CANCELLED'
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND status = 'PENDING'
+    </update>
+
+    <!-- 条件更新的核心：只有 PENDING 能被审批，影响行数为 0 就说明没抢到 -->
+    <update id="updateStatus">
+        UPDATE club_apply
+        SET status        = #{status},
+            handler_id    = #{handlerId},
+            handle_time   = NOW(),
+            handle_remark = #{remark}
+        WHERE id = #{id}
+          AND status = 'PENDING'
+    </update>
+
+</mapper>

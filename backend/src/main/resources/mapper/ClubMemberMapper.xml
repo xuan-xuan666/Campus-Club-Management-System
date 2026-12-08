@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.work1.backend.mapper.ClubMemberMapper">
+
+    <select id="exists" resultType="int">
+        SELECT COUNT(*)
+        FROM club_member
+        WHERE club_id = #{clubId}
+          AND user_id = #{userId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO club_member (club_id, user_id, role, join_time)
+        VALUES (#{clubId}, #{userId}, #{role}, NOW())
+    </insert>
+
+    <select id="selectByClubId" resultType="com.work1.backend.vo.MemberVO">
+        SELECT u.id          AS userId,
+               u.username    AS username,
+               u.real_name   AS realName,
+               cm.role       AS role,
+               cm.join_time  AS joinTime
+        FROM club_member cm
+                 JOIN sys_user u ON u.id = cm.user_id
+        WHERE cm.club_id = #{clubId}
+        ORDER BY cm.role = 'ADMIN' DESC, cm.join_time ASC
+    </select>
+
+</mapper>

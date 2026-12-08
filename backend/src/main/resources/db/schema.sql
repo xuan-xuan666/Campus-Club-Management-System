@@ -1,0 +1,70 @@
+-- ===========================================================
+-- 校园社团管理系统 —— 建表脚本
+-- 执行：mysql -uroot -p < schema.sql
+-- ===========================================================
+
+CREATE DATABASE IF NOT EXISTS campus_club DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE campus_club;
+
+DROP TABLE IF EXISTS club_member;
+DROP TABLE IF EXISTS club_apply;
+DROP TABLE IF EXISTS club;
+DROP TABLE IF EXISTS sys_user;
+
+CREATE TABLE sys_user (
+    id         BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    username   VARCHAR(50)  NOT NULL COMMENT '登录名/学号',
+    password   VARCHAR(100) NOT NULL COMMENT 'BCrypt 密文',
+    real_name  VARCHAR(50)  NOT NULL COMMENT '姓名',
+    role       VARCHAR(20)  NOT NULL DEFAULT 'STUDENT' COMMENT 'STUDENT/CLUB_ADMIN',
+    phone      VARCHAR(20)  DEFAULT NULL,
+    created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_username (username)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '用户';
+
+CREATE TABLE club (
+    id          BIGINT       NOT NULL AUTO_INCREMENT,
+    name        VARCHAR(100) NOT NULL COMMENT '社团名称',
+    category    VARCHAR(30)  DEFAULT NULL COMMENT '体育/文艺/学术/公益',
+    description VARCHAR(500) DEFAULT NULL,
+    admin_id    BIGINT       NOT NULL COMMENT '社团管理员 user.id',
+    status      TINYINT      NOT NULL DEFAULT 1 COMMENT '1正常 0停用',
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_name (name),
+    KEY idx_admin (admin_id),
+    CONSTRAINT fk_club_admin FOREIGN KEY (admin_id) REFERENCES sys_user (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '社团';
+
+CREATE TABLE club_apply (
+    id            BIGINT       NOT NULL AUTO_INCREMENT,
+    club_id       BIGINT       NOT NULL,
+    user_id       BIGINT       NOT NULL,
+    reason        VARCHAR(255) DEFAULT NULL COMMENT '申请理由',
+    status        VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED/CANCELLED',
+    apply_time    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    handle_time   DATETIME     DEFAULT NULL,
+    handler_id    BIGINT       DEFAULT NULL,
+    handle_remark VARCHAR(255) DEFAULT NULL COMMENT '审批意见',
+    PRIMARY KEY (id),
+    -- 一个学生对一个社团只保留一条申请记录，重复申请走 UPDATE，天然防重复
+    UNIQUE KEY uk_club_user (club_id, user_id),
+    KEY idx_status (status),
+    KEY idx_user (user_id),
+    CONSTRAINT fk_apply_club FOREIGN KEY (club_id) REFERENCES club (id),
+    CONSTRAINT fk_apply_user FOREIGN KEY (user_id) REFERENCES sys_user (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '加入申请';
+
+CREATE TABLE club_member (
+    id        BIGINT      NOT NULL AUTO_INCREMENT,
+    club_id   BIGINT      NOT NULL,
+    user_id   BIGINT      NOT NULL,
+    role      VARCHAR(20) NOT NULL DEFAULT 'MEMBER' COMMENT 'ADMIN/MEMBER',
+    join_time DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_club_user (club_id, user_id),
+    KEY idx_user (user_id),
+    CONSTRAINT fk_member_club FOREIGN KEY (club_id) REFERENCES club (id),
+    CONSTRAINT fk_member_user FOREIGN KEY (user_id) REFERENCES sys_user (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '社团成员';

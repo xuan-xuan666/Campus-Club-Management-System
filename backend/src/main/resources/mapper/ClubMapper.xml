@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.work1.backend.mapper.ClubMapper">
+
+    <!-- 社团列表 / 详情共用的列 -->
+    <sql id="Club_VO_Columns">
+        c.id,
+        c.name,
+        c.category,
+        c.description,
+        c.admin_id     AS adminId,
+        u.real_name    AS adminName,
+        c.created_at   AS createdAt,
+        (SELECT COUNT(*) FROM club_member m WHERE m.club_id = c.id) AS memberCount,
+        CASE
+            WHEN mm.id IS NOT NULL THEN 'MEMBER'
+            WHEN a.status = 'PENDING' THEN 'PENDING'
+            WHEN a.status = 'APPROVED' THEN 'MEMBER'
+            WHEN a.status = 'REJECTED' THEN 'REJECTED'
+            ELSE 'NONE'
+        END AS myStatus
+    </sql>
+
+    <sql id="Club_VO_Joins">
+        LEFT JOIN sys_user u     ON u.id = c.admin_id
+        LEFT JOIN club_apply a   ON a.club_id = c.id AND a.user_id = #{userId}
+        LEFT JOIN club_member mm ON mm.club_id = c.id AND mm.user_id = #{userId}
+    </sql>
+
+    <select id="selectClubList" resultType="com.work1.backend.vo.ClubVO">
+        SELECT
+        <include refid="Club_VO_Columns"/>
+        FROM club c
+        <include refid="Club_VO_Joins"/>
+        WHERE c.status = 1
+        <if test="keyword != null and keyword != ''">
+            AND (c.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.category LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY c.id
+    </select>
+
+    <select id="selectClubDetail" resultType="com.work1.backend.vo.ClubVO">
+        SELECT
+        <include refid="Club_VO_Columns"/>
+        FROM club c
+        <include refid="Club_VO_Joins"/>
+        WHERE c.id = #{clubId}
+    </select>
+
+    <select id="selectMyClubs" resultType="com.work1.backend.vo.ClubVO">
+        SELECT c.id,
+               c.name,
+               c.category,
+               c.description,
+               c.admin_id   AS adminId,
+               u.real_name  AS adminName,
+               c.created_at AS createdAt,
+               (SELECT COUNT(*) FROM club_member m2 WHERE m2.club_id = c.id) AS memberCount,
+               'MEMBER'     AS myStatus,
+               cm.role      AS myRole,
+               cm.join_time AS joinTime
+        FROM club_member cm
+                 JOIN club c ON c.id = cm.club_id
+                 LEFT JOIN sys_user u ON u.id = c.admin_id
+        WHERE cm.user_id = #{userId}
+        ORDER BY cm.join_time DESC
+    </select>
+
+    <select id="selectById" resultType="com.work1.backend.entity.Club">
+        SELECT id, name, category, description, admin_id, status, created_at
+        FROM club
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByAdminId" resultType="com.work1.backend.entity.Club">
+        SELECT id, name, category, description, admin_id, status, created_at
+        FROM club
+        WHERE admin_id = #{adminId}
+        ORDER BY id
+        LIMIT 1
+    </select>
+
+    <select id="selectAdminClub" resultType="com.work1.backend.vo.AdminClubVO">
+        SELECT c.id,
+               c.name,
+               c.category,
+               c.description,
+               u.real_name  AS adminName,
+               c.created_at AS createdAt,
+               (SELECT COUNT(*) FROM club_member m WHERE m.club_id = c.id) AS memberCount,
+               (SELECT COUNT(*) FROM club_apply a WHERE a.club_id = c.id AND a.status = 'PENDING') AS pendingCount
+        FROM club c
+                 LEFT JOIN sys_user u ON u.id = c.admin_id
+        WHERE c.admin_id = #{adminId}
+        ORDER BY c.id
+        LIMIT 1
+    </select>
+
+</mapper>
