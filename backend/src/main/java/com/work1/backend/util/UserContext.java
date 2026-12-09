@@ -49,6 +49,11 @@ public final class UserContext {
         return user != null && "CLUB_ADMIN".equals(user.role());
     }
 
+    public static boolean isSuperAdmin() {
+        LoginUser user = HOLDER.get();
+        return user != null && "SUPER_ADMIN".equals(user.role());
+    }
+
     /** 必须在 afterCompletion 里调用，否则 Tomcat 线程复用会串用户 */
     public static void clear() {
         HOLDER.remove();

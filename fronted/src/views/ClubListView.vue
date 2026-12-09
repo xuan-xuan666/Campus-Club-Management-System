@@ -7,7 +7,8 @@ import { useUserStore } from '../stores/user'
 import { CLUB_MY_STATUS, statusOf } from '../utils/dict'
 
 const store = useUserStore()
-const isStudent = computed(() => !store.isAdmin)
+// 只有学生能提交入社申请；社团管理员和超管都只能浏览
+const isStudent = computed(() => store.isStudent)
 
 const keyword = ref('')
 const loading = ref(false)

@@ -16,6 +16,7 @@ import java.util.Map;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 /**
  * 集成测试基类：
@@ -60,7 +61,15 @@ public abstract class ApiTestSupport {
         return objectMapper.readTree(perform(req));
     }
 
-    private String perform(MockHttpServletRequestBuilder req) throws Exception {
+    protected JsonNode putJson(String path, String token, Object body) throws Exception {
+        MockHttpServletRequestBuilder req = put(path).header("Authorization", "Bearer " + token);
+        if (body != null) {
+            req = req.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body));
+        }
+        return objectMapper.readTree(perform(req));
+    }
+
+    protected String perform(MockHttpServletRequestBuilder req) throws Exception {
         return mockMvc.perform(req).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
 

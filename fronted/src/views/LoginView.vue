@@ -23,7 +23,8 @@ const rules = {
 
 const demoAccounts = [
   { label: '学生 stu001', username: 'stu001' },
-  { label: '管理员 admin01', username: 'admin01' }
+  { label: '管理员 admin01', username: 'admin01' },
+  { label: '超管 super', username: 'super' }
 ]
 
 function useDemo(account) {
@@ -46,7 +47,13 @@ async function handleSubmit() {
     ElMessage.success(`欢迎回来，${data.user.realName || data.user.username}`)
 
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
-    router.replace(redirect || (data.user.role === 'CLUB_ADMIN' ? '/admin/applications' : '/clubs'))
+    const home =
+      data.user.role === 'SUPER_ADMIN'
+        ? '/super/clubs'
+        : data.user.role === 'CLUB_ADMIN'
+          ? '/admin/applications'
+          : '/clubs'
+    router.replace(redirect || home)
   } catch {
     // 失败提示由 axios 拦截器统一弹出
   } finally {

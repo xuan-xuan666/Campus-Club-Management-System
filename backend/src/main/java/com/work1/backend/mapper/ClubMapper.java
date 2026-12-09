@@ -3,6 +3,7 @@ package com.work1.backend.mapper;
 import com.work1.backend.entity.Club;
 import com.work1.backend.vo.AdminClubVO;
 import com.work1.backend.vo.ClubVO;
+import com.work1.backend.vo.SuperClubVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -29,4 +30,23 @@ public interface ClubMapper {
 
     /** 管理员首页卡片：社团信息 + 成员数 + 待审批数 */
     AdminClubVO selectAdminClub(@Param("adminId") Long adminId);
+
+    // ---------------- 超级管理员 ----------------
+
+    /** 全部社团（含停用），供超管管理 */
+    List<SuperClubVO> selectForSuper(@Param("keyword") String keyword);
+
+    SuperClubVO selectSuperClubById(@Param("id") Long id);
+
+    /** 名称是否重复，excludeId 用于编辑时排除自己 */
+    int countByName(@Param("name") String name, @Param("excludeId") Long excludeId);
+
+    int insert(Club club);
+
+    int update(@Param("id") Long id,
+               @Param("name") String name,
+               @Param("category") String category,
+               @Param("description") String description);
+
+    int updateStatus(@Param("id") Long id, @Param("status") Integer status);
 }

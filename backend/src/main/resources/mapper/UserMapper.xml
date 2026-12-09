@@ -36,4 +36,16 @@
         FROM sys_user
     </select>
 
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_user
+        WHERE username = #{username}
+    </select>
+
+    <insert id="insert" parameterType="com.work1.backend.entity.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, real_name, role, phone)
+        VALUES (#{username}, #{password}, #{realName}, #{role}, #{phone})
+    </insert>
+
 </mapper>

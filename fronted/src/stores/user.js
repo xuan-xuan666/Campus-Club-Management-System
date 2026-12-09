@@ -19,6 +19,8 @@ export const useUserStore = defineStore('user', () => {
   const isLoggedIn = computed(() => Boolean(token.value))
   const role = computed(() => user.value?.role || '')
   const isAdmin = computed(() => role.value === 'CLUB_ADMIN')
+  const isSuper = computed(() => role.value === 'SUPER_ADMIN')
+  const isStudent = computed(() => role.value === 'STUDENT')
   const displayName = computed(() => user.value?.realName || user.value?.username || '')
 
   /** 登录成功后保存 token 与用户信息 */
@@ -36,5 +38,5 @@ export const useUserStore = defineStore('user', () => {
     localStorage.removeItem(USER_KEY)
   }
 
-  return { token, user, isLoggedIn, role, isAdmin, displayName, setAuth, logout }
+  return { token, user, isLoggedIn, role, isAdmin, isSuper, isStudent, displayName, setAuth, logout }
 })

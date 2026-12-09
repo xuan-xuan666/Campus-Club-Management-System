@@ -19,21 +19,36 @@ onMounted(async () => {
   }
 })
 
-const menus = computed(() =>
-  store.isAdmin
-    ? [
-        { index: '/admin/applications', label: '审批中心' },
-        { index: '/admin/club', label: '我的社团' },
-        { index: '/clubs', label: '社团广场' }
-      ]
-    : [
-        { index: '/clubs', label: '社团广场' },
-        { index: '/my/applications', label: '我的申请' },
-        { index: '/my/clubs', label: '我的社团' }
-      ]
-)
+const menus = computed(() => {
+  if (store.isSuper) {
+    return [
+      { index: '/super/clubs', label: '社团管理' },
+      { index: '/clubs', label: '社团广场' }
+    ]
+  }
+  if (store.isAdmin) {
+    return [
+      { index: '/admin/applications', label: '审批中心' },
+      { index: '/admin/club', label: '我的社团' },
+      { index: '/clubs', label: '社团广场' }
+    ]
+  }
+  return [
+    { index: '/clubs', label: '社团广场' },
+    { index: '/my/applications', label: '我的申请' },
+    { index: '/my/clubs', label: '我的社团' }
+  ]
+})
 
 const activeMenu = computed(() => route.path)
+
+const roleLabel = computed(() =>
+  store.isSuper ? '超级管理员' : store.isAdmin ? '社团管理员' : '学生'
+)
+
+const roleTagType = computed(() =>
+  store.isSuper ? 'danger' : store.isAdmin ? 'warning' : 'success'
+)
 
 async function handleLogout() {
   try {
@@ -60,9 +75,7 @@ async function handleLogout() {
         </el-menu-item>
       </el-menu>
       <div class="user-box">
-        <el-tag :type="store.isAdmin ? 'warning' : 'success'" effect="dark" round size="small">
-          {{ store.isAdmin ? '社团管理员' : '学生' }}
-        </el-tag>
+        <el-tag :type="roleTagType" effect="dark" round size="small">{{ roleLabel }}</el-tag>
         <span class="user-name">{{ store.displayName }}</span>
         <el-button link type="primary" @click="handleLogout">退出</el-button>
       </div>

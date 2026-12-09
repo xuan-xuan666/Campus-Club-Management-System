@@ -17,7 +17,7 @@ const routes = [
         path: 'clubs',
         name: 'clubs',
         component: () => import('../views/ClubListView.vue'),
-        meta: { title: '社团广场', roles: ['STUDENT', 'CLUB_ADMIN'] }
+        meta: { title: '社团广场', roles: ['STUDENT', 'CLUB_ADMIN', 'SUPER_ADMIN'] }
       },
       {
         path: 'my/applications',
@@ -42,6 +42,12 @@ const routes = [
         name: 'adminClub',
         component: () => import('../views/AdminClubView.vue'),
         meta: { title: '我的社团', roles: ['CLUB_ADMIN'] }
+      },
+      {
+        path: 'super/clubs',
+        name: 'superClubs',
+        component: () => import('../views/SuperClubsView.vue'),
+        meta: { title: '社团管理', roles: ['SUPER_ADMIN'] }
       }
     ]
   },
@@ -55,6 +61,7 @@ const router = createRouter({
 
 /** 登录后各自的首页 */
 export function homeOf(store) {
+  if (store.isSuper) return '/super/clubs'
   return store.isAdmin ? '/admin/applications' : '/clubs'
 }
 

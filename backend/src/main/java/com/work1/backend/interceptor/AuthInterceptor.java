@@ -37,7 +37,9 @@ public class AuthInterceptor implements HandlerInterceptor {
     private static final String HEADER = "Authorization";
     private static final String PREFIX = "Bearer ";
     private static final String ADMIN_PREFIX = "/api/admin/";
+    private static final String SUPER_PREFIX = "/api/super/";
     private static final String ROLE_CLUB_ADMIN = "CLUB_ADMIN";
+    private static final String ROLE_SUPER_ADMIN = "SUPER_ADMIN";
 
     private final JwtUtil jwtUtil;
     private final ObjectMapper objectMapper;
@@ -72,10 +74,14 @@ public class AuthInterceptor implements HandlerInterceptor {
         String role = jwtUtil.getRole(claims);
         UserContext.set(userId, role);
 
-        // 角色粗粒度校验：/api/admin/** 仅社团管理员可访问
+        // 角色粗粒度校验
         String uri = request.getRequestURI();
         if (uri.startsWith(ADMIN_PREFIX) && !ROLE_CLUB_ADMIN.equals(role)) {
             writeError(response, ResultCode.FORBIDDEN.getCode(), "只有社团管理员可以执行该操作");
+            return false;
+        }
+        if (uri.startsWith(SUPER_PREFIX) && !ROLE_SUPER_ADMIN.equals(role)) {
+            writeError(response, ResultCode.FORBIDDEN.getCode(), "只有超级管理员可以执行该操作");
             return false;
         }
         return true;

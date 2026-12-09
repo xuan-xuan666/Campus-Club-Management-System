@@ -12,4 +12,9 @@ public interface UserMapper {
     User selectByUsername(@Param("username") String username);
 
     int countAll();
+
+    int countByUsername(@Param("username") String username);
+
+    /** 新建用户（创建社团时顺带创建管理员账号），回填自增 id */
+    int insert(User user);
 }

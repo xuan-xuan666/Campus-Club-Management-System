@@ -98,4 +98,76 @@
         LIMIT 1
     </select>
 
+    <!-- ================= 超级管理员 ================= -->
+
+    <select id="selectForSuper" resultType="com.work1.backend.vo.SuperClubVO">
+        SELECT c.id,
+               c.name,
+               c.category,
+               c.description,
+               c.status,
+               c.admin_id   AS adminId,
+               u.real_name  AS adminName,
+               c.created_at AS createdAt,
+               (SELECT COUNT(*) FROM club_member m WHERE m.club_id = c.id) AS memberCount,
+               (SELECT COUNT(*) FROM club_apply a
+                 WHERE a.club_id = c.id AND a.status = 'PENDING') AS pendingCount
+        FROM club c
+                 LEFT JOIN sys_user u ON u.id = c.admin_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.category LIKE CONCAT('%', #{keyword}, '%')
+                     OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY c.status DESC, c.id
+    </select>
+
+    <select id="selectSuperClubById" resultType="com.work1.backend.vo.SuperClubVO">
+        SELECT c.id,
+               c.name,
+               c.category,
+               c.description,
+               c.status,
+               c.admin_id   AS adminId,
+               u.real_name  AS adminName,
+               c.created_at AS createdAt,
+               (SELECT COUNT(*) FROM club_member m WHERE m.club_id = c.id) AS memberCount,
+               (SELECT COUNT(*) FROM club_apply a
+                 WHERE a.club_id = c.id AND a.status = 'PENDING') AS pendingCount
+        FROM club c
+                 LEFT JOIN sys_user u ON u.id = c.admin_id
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="countByName" resultType="int">
+        SELECT COUNT(*)
+        FROM club
+        WHERE name = #{name}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="com.work1.backend.entity.Club"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO club (name, category, description, admin_id, status)
+        VALUES (#{name}, #{category}, #{description}, #{adminId}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE club
+        SET name        = #{name},
+            category    = #{category},
+            description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE club
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
 </mapper>

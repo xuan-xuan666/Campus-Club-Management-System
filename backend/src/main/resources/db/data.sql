@@ -43,6 +43,10 @@ INSERT INTO sys_user (id, username, password, real_name, role, phone) VALUES
 (18, 'admin06', '$2a$10$VboInmCtKPyJU1tntEnQr.6MQrFb8sXnq9iMh9uIrOoOhmdJh.Axi', '马超', 'CLUB_ADMIN', '13900000006'),
 (19, 'admin07', '$2a$10$VboInmCtKPyJU1tntEnQr.6MQrFb8sXnq9iMh9uIrOoOhmdJh.Axi', '高婷', 'CLUB_ADMIN', '13900000007');
 
+-- 超级管理员：负责创建社团、指定管理员、启用/停用社团（演示账号 super / 123456）
+INSERT INTO sys_user (id, username, password, real_name, role, phone) VALUES
+(20, 'super', '$2a$10$VboInmCtKPyJU1tntEnQr.6MQrFb8sXnq9iMh9uIrOoOhmdJh.Axi', '系统管理员', 'SUPER_ADMIN', '13900000000');
+
 -- ---------- 社团 ----------
 INSERT INTO club (id, name, category, description, admin_id, status) VALUES
 (1, '篮球社',         '体育', '每周三、五晚在体育馆训练，欢迎零基础同学加入；每学期会打一轮院系联赛。', 4,  1),
