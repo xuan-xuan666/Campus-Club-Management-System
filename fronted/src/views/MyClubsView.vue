@@ -1,10 +1,12 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { myClubs } from '../api/club'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { leaveClub, myClubs } from '../api/club'
 import { formatDateTime } from '../utils/dict'
 
 const loading = ref(false)
 const clubs = ref([])
+const leavingId = ref(null)
 
 async function load() {
   loading.value = true
@@ -14,6 +16,29 @@ async function load() {
     clubs.value = []
   } finally {
     loading.value = false
+  }
+}
+
+async function handleLeave(club) {
+  try {
+    await ElMessageBox.confirm(
+      `确定要退出「${club.name}」吗？退出后如需重新加入，要重新提交申请。`,
+      '退出社团',
+      { type: 'warning', confirmButtonText: '退出', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+
+  leavingId.value = club.id
+  try {
+    await leaveClub(club.id)
+    ElMessage.success(`已退出「${club.name}」`)
+    await load()
+  } catch {
+    // 拦截器已提示
+  } finally {
+    leavingId.value = null
   }
 }
 
@@ -47,6 +72,16 @@ onMounted(load)
           <el-descriptions :column="1" size="small" border>
             <el-descriptions-item label="加入时间">{{ formatDateTime(club.joinTime) }}</el-descriptions-item>
           </el-descriptions>
+          <div style="margin-top: 12px; text-align: right">
+            <el-button
+              link
+              type="danger"
+              :loading="leavingId === club.id"
+              @click="handleLeave(club)"
+            >
+              退出社团
+            </el-button>
+          </div>
         </el-card>
       </el-col>
     </el-row>

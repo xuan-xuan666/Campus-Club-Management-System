@@ -1,12 +1,14 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { getClub, listClubs } from '../api/club'
+import { listClubs } from '../api/club'
 import { applyClub } from '../api/apply'
 import { useUserStore } from '../stores/user'
 import { CLUB_MY_STATUS, statusOf } from '../utils/dict'
 
 const store = useUserStore()
+const router = useRouter()
 // 只有学生能提交入社申请；社团管理员和超管都只能浏览
 const isStudent = computed(() => store.isStudent)
 
@@ -16,10 +18,6 @@ const clubs = ref([])
 const page = ref(1)
 const size = ref(6)
 const total = ref(0)
-
-const detailVisible = ref(false)
-const detailLoading = ref(false)
-const detail = ref(null)
 
 const applyVisible = ref(false)
 const applyFormRef = ref(null)
@@ -58,17 +56,9 @@ function handleSearch() {
   loadClubs()
 }
 
-async function openDetail(club) {
-  detailVisible.value = true
-  detailLoading.value = true
-  detail.value = null
-  try {
-    detail.value = await getClub(club.id)
-  } catch {
-    detailVisible.value = false
-  } finally {
-    detailLoading.value = false
-  }
+/** 详情改成独立页面：/clubs/:id */
+function goDetail(club) {
+  router.push(`/clubs/${club.id}`)
 }
 
 function openApply(club) {
@@ -159,7 +149,7 @@ onMounted(loadClubs)
               {{ statusOf(CLUB_MY_STATUS, club.myStatus).text }}
             </el-tag>
             <div>
-              <el-button link type="primary" @click="openDetail(club)">详情</el-button>
+              <el-button link type="primary" @click="goDetail(club)">详情</el-button>
               <el-button
                 v-if="isStudent"
                 type="primary"
@@ -208,38 +198,6 @@ onMounted(loadClubs)
     <template #footer>
       <el-button @click="applyVisible = false">取消</el-button>
       <el-button type="primary" :loading="applying" @click="submitApply">提交申请</el-button>
-    </template>
-  </el-dialog>
-
-  <!-- 详情对话框 -->
-  <el-dialog v-model="detailVisible" title="社团详情" width="520px">
-    <div v-loading="detailLoading" style="min-height: 120px">
-      <template v-if="detail">
-        <h3 style="margin: 0 0 8px">{{ detail.name }}</h3>
-        <el-space wrap style="margin-bottom: 12px">
-          <el-tag type="info" effect="plain">{{ detail.category }}</el-tag>
-          <el-tag :type="statusOf(CLUB_MY_STATUS, detail.myStatus).type" size="small">
-            {{ statusOf(CLUB_MY_STATUS, detail.myStatus).text }}
-          </el-tag>
-        </el-space>
-        <p style="color: #5c6b7a; line-height: 1.8">{{ detail.description }}</p>
-        <el-descriptions :column="2" border size="small">
-          <el-descriptions-item label="管理员">{{ detail.adminName }}</el-descriptions-item>
-          <el-descriptions-item label="成员数">{{ detail.memberCount }} 人</el-descriptions-item>
-          <el-descriptions-item label="社团 ID">{{ detail.id }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ String(detail.createdAt || '').slice(0, 10) }}</el-descriptions-item>
-        </el-descriptions>
-      </template>
-    </div>
-    <template #footer>
-      <el-button @click="detailVisible = false">关闭</el-button>
-      <el-button
-        v-if="isStudent && detail && !actionDisabled(detail)"
-        type="primary"
-        @click="openApply(detail)"
-      >
-        {{ actionText(detail) }}
-      </el-button>
     </template>
   </el-dialog>
 </template>

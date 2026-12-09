@@ -6,6 +6,7 @@
 CREATE DATABASE IF NOT EXISTS campus_club DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE campus_club;
 
+DROP TABLE IF EXISTS club_post;
 DROP TABLE IF EXISTS club_member;
 DROP TABLE IF EXISTS club_apply;
 DROP TABLE IF EXISTS club;
@@ -68,3 +69,16 @@ CREATE TABLE club_member (
     CONSTRAINT fk_member_club FOREIGN KEY (club_id) REFERENCES club (id),
     CONSTRAINT fk_member_user FOREIGN KEY (user_id) REFERENCES sys_user (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '社团成员';
+
+CREATE TABLE club_post (
+    id         BIGINT        NOT NULL AUTO_INCREMENT,
+    club_id    BIGINT        NOT NULL,
+    author_id  BIGINT        NOT NULL COMMENT '发布者（该社团管理员）',
+    title      VARCHAR(100)  NOT NULL,
+    content    VARCHAR(1000) NOT NULL,
+    created_at DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_club_time (club_id, created_at),
+    CONSTRAINT fk_post_club FOREIGN KEY (club_id) REFERENCES club (id),
+    CONSTRAINT fk_post_author FOREIGN KEY (author_id) REFERENCES sys_user (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '社团公告';

@@ -18,4 +18,13 @@ public interface ClubMemberMapper {
 
     /** 社团成员列表，管理员排在前面 */
     List<MemberVO> selectByClubId(@Param("clubId") Long clubId);
+
+    /** 成员在该社团里的角色：ADMIN / MEMBER，不是成员返回 null */
+    String selectRole(@Param("clubId") Long clubId, @Param("userId") Long userId);
+
+    int delete(@Param("clubId") Long clubId, @Param("userId") Long userId);
+
+    int updateRole(@Param("clubId") Long clubId,
+                   @Param("userId") Long userId,
+                   @Param("role") String role);
 }

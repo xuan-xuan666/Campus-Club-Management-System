@@ -48,4 +48,10 @@
         VALUES (#{username}, #{password}, #{realName}, #{role}, #{phone})
     </insert>
 
+    <update id="updateRole">
+        UPDATE sys_user
+        SET role = #{role}
+        WHERE id = #{userId}
+    </update>
+
 </mapper>

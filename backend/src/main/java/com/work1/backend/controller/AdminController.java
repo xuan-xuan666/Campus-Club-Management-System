@@ -4,11 +4,13 @@ import com.work1.backend.common.PageResult;
 import com.work1.backend.common.R;
 import com.work1.backend.dto.HandleDTO;
 import com.work1.backend.service.AdminService;
+import com.work1.backend.service.MemberService;
 import com.work1.backend.vo.AdminApplyVO;
 import com.work1.backend.vo.AdminClubVO;
 import com.work1.backend.vo.MemberVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,6 +34,7 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final MemberService memberService;
 
     /** 待审批列表，status 默认 PENDING，也可传 APPROVED / REJECTED / CANCELLED */
     @GetMapping("/applications")
@@ -68,5 +71,19 @@ public class AdminController {
     public R<PageResult<MemberVO>> members(@RequestParam(required = false) Integer page,
                                            @RequestParam(required = false) Integer size) {
         return R.ok(adminService.members(page, size));
+    }
+
+    /** 移除成员 */
+    @DeleteMapping("/members/{userId}")
+    public R<Void> removeMember(@PathVariable Long userId) {
+        memberService.removeMember(userId);
+        return R.ok("已移除该成员", null);
+    }
+
+    /** 转让社团管理员 */
+    @PostMapping("/members/{userId}/transfer-admin")
+    public R<Void> transferAdmin(@PathVariable Long userId) {
+        memberService.transferAdmin(userId);
+        return R.ok("管理员已转让，双方重新登录后生效", null);
     }
 }

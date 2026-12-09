@@ -106,4 +106,13 @@
           AND status = 'PENDING'
     </update>
 
+    <!-- 退出/被移出社团时，把已通过的申请改成已撤回，这样学生可以重新申请 -->
+    <update id="cancelByClubAndUser">
+        UPDATE club_apply
+        SET status = 'CANCELLED'
+        WHERE club_id = #{clubId}
+          AND user_id = #{userId}
+          AND status = 'APPROVED'
+    </update>
+
 </mapper>

@@ -49,4 +49,7 @@ public interface ClubMapper {
                @Param("description") String description);
 
     int updateStatus(@Param("id") Long id, @Param("status") Integer status);
+
+    /** 转让管理员：改社团的 admin_id */
+    int updateAdminId(@Param("id") Long id, @Param("adminId") Long adminId);
 }

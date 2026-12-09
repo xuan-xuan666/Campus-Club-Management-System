@@ -27,4 +27,24 @@
         ORDER BY cm.role = 'ADMIN' DESC, cm.join_time ASC
     </select>
 
+    <select id="selectRole" resultType="java.lang.String">
+        SELECT role
+        FROM club_member
+        WHERE club_id = #{clubId}
+          AND user_id = #{userId}
+    </select>
+
+    <delete id="delete">
+        DELETE FROM club_member
+        WHERE club_id = #{clubId}
+          AND user_id = #{userId}
+    </delete>
+
+    <update id="updateRole">
+        UPDATE club_member
+        SET role = #{role}
+        WHERE club_id = #{clubId}
+          AND user_id = #{userId}
+    </update>
+
 </mapper>

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -67,6 +68,10 @@ public abstract class ApiTestSupport {
             req = req.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body));
         }
         return objectMapper.readTree(perform(req));
+    }
+
+    protected JsonNode deleteJson(String path, String token) throws Exception {
+        return objectMapper.readTree(perform(delete(path).header("Authorization", "Bearer " + token)));
     }
 
     protected String perform(MockHttpServletRequestBuilder req) throws Exception {

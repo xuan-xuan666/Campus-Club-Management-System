@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.work1.backend.mapper.ClubPostMapper">
+
+    <select id="selectByClubId" resultType="com.work1.backend.vo.PostVO">
+        SELECT p.id,
+               p.club_id    AS clubId,
+               c.name       AS clubName,
+               p.author_id  AS authorId,
+               u.real_name  AS authorName,
+               p.title,
+               p.content,
+               p.created_at AS createdAt
+        FROM club_post p
+                 JOIN club c ON c.id = p.club_id
+                 JOIN sys_user u ON u.id = p.author_id
+        WHERE p.club_id = #{clubId}
+        ORDER BY p.created_at DESC, p.id DESC
+    </select>
+
+    <select id="selectById" resultType="com.work1.backend.vo.PostVO">
+        SELECT p.id,
+               p.club_id    AS clubId,
+               c.name       AS clubName,
+               p.author_id  AS authorId,
+               u.real_name  AS authorName,
+               p.title,
+               p.content,
+               p.created_at AS createdAt
+        FROM club_post p
+                 JOIN club c ON c.id = p.club_id
+                 JOIN sys_user u ON u.id = p.author_id
+        WHERE p.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.work1.backend.entity.ClubPost"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO club_post (club_id, author_id, title, content)
+        VALUES (#{clubId}, #{authorId}, #{title}, #{content})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM club_post
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

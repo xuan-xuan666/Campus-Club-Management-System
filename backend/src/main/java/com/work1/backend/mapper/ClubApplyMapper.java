@@ -43,4 +43,7 @@ public interface ClubApplyMapper {
                      @Param("status") String status,
                      @Param("handlerId") Long handlerId,
                      @Param("remark") String remark);
+
+    /** 退出/被移出社团：把该学生对某社团已完成（APPROVED）的申请置为 CANCELLED */
+    int cancelByClubAndUser(@Param("clubId") Long clubId, @Param("userId") Long userId);
 }

@@ -17,4 +17,7 @@ public interface UserMapper {
 
     /** 新建用户（创建社团时顺带创建管理员账号），回填自增 id */
     int insert(User user);
+
+    /** 转让管理员时变更角色 */
+    int updateRole(@Param("userId") Long userId, @Param("role") String role);
 }

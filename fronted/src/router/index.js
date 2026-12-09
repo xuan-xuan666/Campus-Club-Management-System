@@ -20,6 +20,12 @@ const routes = [
         meta: { title: '社团广场', roles: ['STUDENT', 'CLUB_ADMIN', 'SUPER_ADMIN'] }
       },
       {
+        path: 'clubs/:id',
+        name: 'clubDetail',
+        component: () => import('../views/ClubDetailView.vue'),
+        meta: { title: '社团详情', roles: ['STUDENT', 'CLUB_ADMIN', 'SUPER_ADMIN'] }
+      },
+      {
         path: 'my/applications',
         name: 'myApplications',
         component: () => import('../views/MyApplicationsView.vue'),

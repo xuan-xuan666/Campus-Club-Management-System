@@ -9,6 +9,7 @@
 
 USE campus_club;
 
+DELETE FROM club_post;
 DELETE FROM club_member;
 DELETE FROM club_apply;
 DELETE FROM club;
@@ -19,6 +20,7 @@ ALTER TABLE sys_user AUTO_INCREMENT = 1;
 ALTER TABLE club AUTO_INCREMENT = 1;
 ALTER TABLE club_apply AUTO_INCREMENT = 1;
 ALTER TABLE club_member AUTO_INCREMENT = 1;
+ALTER TABLE club_post AUTO_INCREMENT = 1;
 
 -- ---------- 用户 ----------
 -- 学生：stu001 ~ stu012；管理员：admin01 ~ admin07，每人管一个社团
@@ -112,3 +114,25 @@ INSERT INTO club_apply (id, club_id, user_id, reason, status, apply_time, handle
 (14, 5,  1,  '想上台表演一次，锻炼一下胆量。',            'REJECTED', '2026-11-20 21:00:00', '2026-11-21 10:15:00', 17, '本次招新名额已满，下学期欢迎再来'),
 -- ===== 学生自己撤回的 =====
 (15, 4,  3,  '先随便报一个试试。',                        'CANCELLED', '2026-11-25 12:30:00', NULL, NULL, NULL);
+
+-- ---------- 社团公告 ----------
+-- 每个社团的公告由该社团管理员发布；广场详情页所有登录用户都能看到
+INSERT INTO club_post (club_id, author_id, title, content, created_at) VALUES
+(1, 4,  '本周训练时间调整',
+ '因体育馆有考试占用，本周三的训练改到 19:30 开始，地点仍是体育馆二楼。请提前十分钟到场热身。',
+ '2026-11-26 18:00:00'),
+(1, 4,  '院系联赛开始报名',
+ '12 月院系联赛报名截止到 12 月 15 日，想参加的同学在群里接龙，周末会安排一次合练。',
+ '2026-11-20 10:30:00'),
+(2, 5,  '周末校园采风活动',
+ '本周六上午 9 点在图书馆门口集合，去老校区拍银杏叶。社里有两台备用相机，需要的同学提前说。',
+ '2026-11-28 20:00:00'),
+(2, 5,  '后期修图分享会',
+ '周五晚 19:00 在社团活动室，讲 Lightroom 基础调色和批量导出，非社员也可以来听。',
+ '2026-11-15 09:00:00'),
+(3, 6,  '社区支教志愿者招募',
+ '本周日去阳光社区辅导小学生作业，需要 6 名志愿者，服务时长可认证。加群后接龙报名。',
+ '2026-11-29 16:40:00'),
+(6, 18, '周日技术分享会：从零写一个简易 RPC',
+ '本周日晚 19:00，教学楼 A302。会讲到序列化、动态代理和网络传输，建议提前看一下示例代码。',
+ '2026-12-01 12:00:00');

@@ -170,4 +170,10 @@
         WHERE id = #{id}
     </update>
 
+    <update id="updateAdminId">
+        UPDATE club
+        SET admin_id = #{adminId}
+        WHERE id = #{id}
+    </update>
+
 </mapper>

@@ -24,3 +24,13 @@ export function adminClub() {
 export function adminMembers(params) {
   return request.get('/admin/members', { params })
 }
+
+/** 移除成员 */
+export function removeMember(userId) {
+  return request.delete(`/admin/members/${userId}`)
+}
+
+/** 转让社团管理员 */
+export function transferAdmin(userId) {
+  return request.post(`/admin/members/${userId}/transfer-admin`)
+}

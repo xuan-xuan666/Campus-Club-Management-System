@@ -14,3 +14,8 @@ export function getClub(id) {
 export function myClubs() {
   return request.get('/my/clubs')
 }
+
+/** 退出社团 */
+export function leaveClub(clubId) {
+  return request.post(`/my/clubs/${clubId}/leave`)
+}
