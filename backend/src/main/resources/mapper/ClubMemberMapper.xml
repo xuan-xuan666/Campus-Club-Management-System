@@ -47,4 +47,10 @@
           AND user_id = #{userId}
     </update>
 
+    <select id="selectUserIdsByClubId" resultType="java.lang.Long">
+        SELECT user_id
+        FROM club_member
+        WHERE club_id = #{clubId}
+    </select>
+
 </mapper>

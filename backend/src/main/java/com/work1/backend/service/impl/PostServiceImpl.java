@@ -12,6 +12,7 @@ import com.work1.backend.entity.ClubPost;
 import com.work1.backend.mapper.ClubMapper;
 import com.work1.backend.mapper.ClubPostMapper;
 import com.work1.backend.service.PostService;
+import com.work1.backend.service.NotificationService;
 import com.work1.backend.util.UserContext;
 import com.work1.backend.vo.PostVO;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class PostServiceImpl implements PostService {
 
     private final ClubMapper clubMapper;
     private final ClubPostMapper postMapper;
+    private final NotificationService notificationService;
 
     @Override
     public PageResult<PostVO> listByClub(Long clubId, Integer page, Integer size) {
@@ -60,6 +62,9 @@ public class PostServiceImpl implements PostService {
         postMapper.insert(post);
 
         log.info("发布公告: postId={}, clubId={}, authorId={}", post.getId(), club.getId(), post.getAuthorId());
+
+        // 通知社团全体成员（一次性批量写，人数变多也只是一条 SQL）
+        notificationService.notifyClubMembers(club.getId(), club.getName(), post.getTitle(), post.getId());
         return post.getId();
     }
 

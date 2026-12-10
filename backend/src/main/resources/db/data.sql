@@ -9,6 +9,7 @@
 
 USE campus_club;
 
+DELETE FROM notification;
 DELETE FROM club_post;
 DELETE FROM club_member;
 DELETE FROM club_apply;
@@ -21,6 +22,7 @@ ALTER TABLE club AUTO_INCREMENT = 1;
 ALTER TABLE club_apply AUTO_INCREMENT = 1;
 ALTER TABLE club_member AUTO_INCREMENT = 1;
 ALTER TABLE club_post AUTO_INCREMENT = 1;
+ALTER TABLE notification AUTO_INCREMENT = 1;
 
 -- ---------- 用户 ----------
 -- 学生：stu001 ~ stu012；管理员：admin01 ~ admin07，每人管一个社团
@@ -136,3 +138,22 @@ INSERT INTO club_post (club_id, author_id, title, content, created_at) VALUES
 (6, 18, '周日技术分享会：从零写一个简易 RPC',
  '本周日晚 19:00，教学楼 A302。会讲到序列化、动态代理和网络传输，建议提前看一下示例代码。',
  '2026-12-01 12:00:00');
+
+-- ---------- 站内通知 ----------
+-- 类型：APPLY_APPROVED 审批通过 / APPLY_REJECTED 审批拒绝 / NEW_APPLY 收到新申请 / CLUB_NOTICE 社团公告
+-- is_read：0 未读 1 已读
+INSERT INTO notification (user_id, type, title, content, ref_id, is_read, created_at) VALUES
+-- 张三：被话剧社拒绝 + 收到篮球社的公告通知（都是未读，方便演示红点）
+(1, 'APPLY_REJECTED', '你的入社申请被拒绝',
+ '话剧社：本次招新名额已满，下学期欢迎再来', 14, 0, '2026-11-21 10:15:00'),
+(1, 'CLUB_NOTICE', '篮球社发布了新公告：本周训练时间调整',
+ '因体育馆有考试占用，本周三的训练改到 19:30 开始。', 1, 0, '2026-11-26 18:00:00'),
+-- 赵敏：收到张三的入社申请（未读）
+(4, 'NEW_APPLY', '收到新的入社申请',
+ '张三 申请加入 篮球社', 2, 0, '2026-11-28 20:15:00'),
+-- 孙强：收到张三的入社申请（未读）
+(5, 'NEW_APPLY', '收到新的入社申请',
+ '张三 申请加入 摄影社', 3, 0, '2026-11-29 19:00:00'),
+-- 李四：入社申请通过（已读）
+(2, 'APPLY_APPROVED', '你已加入篮球社',
+ '审批通过，欢迎加入，周三晚七点体育馆见', 1, 1, '2026-09-10 14:30:00');

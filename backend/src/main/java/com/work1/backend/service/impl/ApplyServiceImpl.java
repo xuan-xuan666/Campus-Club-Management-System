@@ -9,10 +9,13 @@ import com.work1.backend.common.ResultCode;
 import com.work1.backend.dto.ApplyDTO;
 import com.work1.backend.entity.Club;
 import com.work1.backend.entity.ClubApply;
+import com.work1.backend.entity.User;
 import com.work1.backend.mapper.ClubApplyMapper;
 import com.work1.backend.mapper.ClubMapper;
 import com.work1.backend.mapper.ClubMemberMapper;
+import com.work1.backend.mapper.UserMapper;
 import com.work1.backend.service.ApplyService;
+import com.work1.backend.service.NotificationService;
 import com.work1.backend.util.UserContext;
 import com.work1.backend.vo.ApplyVO;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +33,15 @@ public class ApplyServiceImpl implements ApplyService {
     private final ClubMapper clubMapper;
     private final ClubApplyMapper applyMapper;
     private final ClubMemberMapper memberMapper;
+    private final UserMapper userMapper;
+    private final NotificationService notificationService;
+
+    /** 通知社团管理员：有人提交了申请 */
+    private void notifyAdmin(Club club, Long studentId, Long applyId) {
+        User student = userMapper.selectById(studentId);
+        String name = student == null ? "有学生" : student.getRealName();
+        notificationService.notifyNewApply(club.getAdminId(), name, club.getName(), applyId);
+    }
 
     @Override
     public Long apply(Long clubId, ApplyDTO dto) {
@@ -52,6 +64,7 @@ public class ApplyServiceImpl implements ApplyService {
         }
 
         String reason = dto.getReason().trim();
+        // 防止重复申请
         ClubApply existing = applyMapper.selectByClubAndUser(clubId, userId);
 
         if (existing == null) {
@@ -67,6 +80,7 @@ public class ApplyServiceImpl implements ApplyService {
                 throw new BizException("你的申请已提交，请勿重复操作");
             }
             log.info("提交入社申请: applyId={}, clubId={}, userId={}", apply.getId(), clubId, userId);
+            notifyAdmin(club, userId, apply.getId());
             return apply.getId();
         }
 
@@ -80,6 +94,7 @@ public class ApplyServiceImpl implements ApplyService {
                     throw new BizException("申请状态已变化，请刷新后重试");
                 }
                 log.info("重新提交入社申请: applyId={}, clubId={}, userId={}", existing.getId(), clubId, userId);
+                notifyAdmin(club, userId, existing.getId());
                 return existing.getId();
             }
         }

@@ -27,4 +27,7 @@ public interface ClubMemberMapper {
     int updateRole(@Param("clubId") Long clubId,
                    @Param("userId") Long userId,
                    @Param("role") String role);
+
+    /** 社团全体成员 id，用于发公告时批量通知 */
+    List<Long> selectUserIdsByClubId(@Param("clubId") Long clubId);
 }

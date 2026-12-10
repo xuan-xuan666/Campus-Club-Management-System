@@ -12,6 +12,7 @@ import com.work1.backend.mapper.ClubApplyMapper;
 import com.work1.backend.mapper.ClubMapper;
 import com.work1.backend.mapper.ClubMemberMapper;
 import com.work1.backend.service.AdminService;
+import com.work1.backend.service.NotificationService;
 import com.work1.backend.util.UserContext;
 import com.work1.backend.vo.AdminApplyVO;
 import com.work1.backend.vo.AdminClubVO;
@@ -38,6 +39,7 @@ public class AdminServiceImpl implements AdminService {
     private final ClubMapper clubMapper;
     private final ClubApplyMapper applyMapper;
     private final ClubMemberMapper memberMapper;
+    private final NotificationService notificationService;
 
     @Override
     public PageResult<AdminApplyVO> listApplications(String status, Integer page, Integer size) {
@@ -75,18 +77,27 @@ public class AdminServiceImpl implements AdminService {
         }
         log.info("审批通过: applyId={}, clubId={}, studentId={}, adminId={}",
                 applyId, apply.getClubId(), apply.getUserId(), UserContext.getUserId());
+
+        // 通知申请人（失败不影响审批结果，内部已兜底）
+        Club club = clubMapper.selectById(apply.getClubId());
+        notificationService.notifyApplyResult(apply.getUserId(), true,
+                club == null ? "社团" : club.getName(), trimToNull(remark), applyId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void reject(Long applyId, String remark) {
-        lockAndCheck(applyId);
+        ClubApply apply = lockAndCheck(applyId);
 
         int rows = applyMapper.updateStatus(applyId, "REJECTED", UserContext.getUserId(), trimToNull(remark));
         if (rows == 0) {
             throw new BizException(ResultCode.BIZ_ERROR.getCode(), ALREADY_HANDLED);
         }
         log.info("审批拒绝: applyId={}, adminId={}", applyId, UserContext.getUserId());
+
+        Club club = clubMapper.selectById(apply.getClubId());
+        notificationService.notifyApplyResult(apply.getUserId(), false,
+                club == null ? "社团" : club.getName(), trimToNull(remark), applyId);
     }
 
     @Override

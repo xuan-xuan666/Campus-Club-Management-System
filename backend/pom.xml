@@ -83,18 +83,19 @@
             <version>${druid.version}</version>
         </dependency>
 
-        <!--
-          Redis 与 RabbitMQ 当前需求用不到，先注释掉（少两个自动配置，启动日志更干净）。
-          将来需要时取消注释即可。
+        <!-- Redis：暂未使用，先注释掉
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
+        -->
+
+        <!-- RabbitMQ：站内通知的异步通道。
+             不装 RabbitMQ 也能跑：app.notify.mq-enabled=false 时直接同步写库 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
-        -->
 
         <!-- JWT：jjwt 0.11+ 必须拆成三个坐标，单独的 io.jsonwebtoken:jjwt 是 0.9.x 老包 -->
         <dependency>
